@@ -45,21 +45,41 @@
       color: var(--text);
     }
 
-    header {
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+    }
+
+    .cabecalho {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       max-width: 1100px;
       margin: 0 auto;
       padding: 20px 24px 0;
     }
 
-    h1 {
+    .cabecalho h1 {
       margin: 0 0 16px;
       font-size: 1.4rem;
     }
 
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 16px 24px 48px;
+    .btn-sair {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .btn-sair:hover {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
 
     .cards {
@@ -83,6 +103,7 @@
     }
 
     .card strong { font-size: 1.35rem; }
+
     .card.alerta strong { color: var(--danger); }
 
     input, select, button {
@@ -134,10 +155,7 @@
       margin-bottom: 14px;
     }
 
-    #busca {
-      flex: 1;
-      min-width: 180px;
-    }
+    #busca { flex: 1; min-width: 180px; }
 
     .filtro-baixo {
       display: flex;
@@ -173,7 +191,7 @@
 
     table {
       width: 100%;
-      min-width: 720px;
+      min-width: 620px;
       border-collapse: collapse;
     }
 
@@ -244,8 +262,7 @@
       color: var(--muted);
     }
 
-    label input,
-    label select {
+    label input, label select {
       display: block;
       width: 100%;
       margin-top: 4px;
@@ -271,346 +288,625 @@
       font-size: .9rem;
       color: var(--danger);
     }
+
+    @media (max-width: 600px) {
+      main { padding: 16px 12px 32px; }
+
+      .cabecalho {
+        padding: 16px 12px 0;
+        flex-wrap: wrap;
+      }
+
+      .cabecalho h1 {
+        font-size: 1.2rem;
+        margin: 0;
+      }
+
+      .btn-sair {
+        font-size: .85rem;
+        padding: 8px 10px;
+      }
+
+      .toolbar { align-items: stretch; }
+      #busca { min-width: 100%; }
+
+      .tabs {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .tabs button { flex: 1; }
+
+      .linha {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .acoes { justify-content: flex-start; }
+    }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <h1>Controle de Estoque</h1>
-  </header>
+<header class="cabecalho">
+  <h1>Controle de Estoque</h1>
+  <button type="button" id="btnSair" class="btn-sair">
+    ← Voltar para login
+  </button>
+</header>
 
-  <main>
-    <section class="cards" id="resumo"></section>
+<main>
+  <section class="cards" id="resumo"></section>
 
-    <div class="toolbar">
-      <input id="busca" type="search" placeholder="Buscar por nome, código ou categoria…">
+  <div class="toolbar">
+    <input id="busca" type="search" placeholder="Buscar por nome ou código...">
 
-      <label class="filtro-baixo" id="filtroBaixo">
-        <input type="checkbox" id="soBaixo"> Só estoque baixo
+    <label class="filtro-baixo" id="filtroBaixo">
+      <input type="checkbox" id="soBaixo">
+      Só estoque baixo
+    </label>
+
+    <button class="primary" id="novo">+ Novo produto</button>
+
+    <div class="tabs">
+      <button class="tab ativa" data-aba="produtos">Produtos</button>
+      <button class="tab" data-aba="historico">Histórico</button>
+    </div>
+  </div>
+
+  <div class="tabela">
+    <table id="tabela"></table>
+  </div>
+</main>
+
+<dialog id="dlgProduto">
+  <form method="dialog" id="formProduto">
+    <h2 id="tituloProduto">Novo produto</h2>
+
+    <label>Nome *
+      <input name="nome" required>
+    </label>
+
+    <div class="linha">
+      <label>Código / SKU
+        <input name="codigo">
       </label>
 
-      <button class="primary" id="novo">+ Novo produto</button>
-
-      <div class="tabs">
-        <button class="tab ativa" data-aba="produtos">Produtos</button>
-        <button class="tab" data-aba="historico">Histórico</button>
-      </div>
+      <label>Preço de venda (R$)
+        <input name="preco" type="number" min="0" step="0.01" value="0">
+      </label>
     </div>
 
-    <div class="tabela">
-      <table id="tabela"></table>
+    <div class="linha">
+      <label id="lblQtd">Quantidade inicial
+        <input name="quantidade" type="number" min="0" step="1" value="0">
+      </label>
+
+      <label>Estoque mínimo
+        <input name="estoqueMinimo" type="number" min="0" step="1" value="0">
+      </label>
     </div>
-  </main>
 
-  <dialog id="dlgProduto">
-    <form method="dialog" id="formProduto">
-      <h2 id="tituloProduto">Novo produto</h2>
+    <p class="erro" id="erroProduto"></p>
 
-      <label>Nome *
-        <input name="nome" required>
-      </label>
+    <div class="rodape">
+      <button type="button" data-fechar>Cancelar</button>
+      <button class="primary" type="submit">Salvar</button>
+    </div>
+  </form>
+</dialog>
 
-      <div class="linha">
-        <label>Código / SKU
-          <input name="codigo">
-        </label>
-        <label>Categoria
-          <input name="categoria">
-        </label>
-      </div>
+<dialog id="dlgMov">
+  <form method="dialog" id="formMov">
+    <h2 id="tituloMov"></h2>
 
-      <div class="linha">
-        <label>Preço de custo (R$)
-          <input name="custo" type="number" min="0" step="0.01" value="0">
-        </label>
-        <label>Preço de venda (R$)
-          <input name="preco" type="number" min="0" step="0.01" value="0">
-        </label>
-      </div>
+    <label>Tipo
+      <select name="tipo">
+        <option value="entrada">Entrada (compra / reposição)</option>
+        <option value="saida">Saída (venda / perda)</option>
+      </select>
+    </label>
 
-      <div class="linha">
-        <label id="lblQtd">Quantidade inicial
-          <input name="quantidade" type="number" min="0" step="1" value="0">
-        </label>
-        <label>Estoque mínimo
-          <input name="minimo" type="number" min="0" step="1" value="0">
-        </label>
-      </div>
+    <label>Quantidade
+      <input name="quantidade" type="number" min="1" step="1" value="1" required>
+    </label>
 
-      <p class="erro" id="erroProduto"></p>
+    <label>Observação
+      <input name="observacao" placeholder="Ex.: venda balcão, compra fornecedor X">
+    </label>
 
-      <div class="rodape">
-        <button type="button" data-fechar>Cancelar</button>
-        <button class="primary" type="submit">Salvar</button>
-      </div>
-    </form>
-  </dialog>
+    <p class="erro" id="erroMov"></p>
 
-  <dialog id="dlgMov">
-    <form method="dialog" id="formMov">
-      <h2 id="tituloMov"></h2>
+    <div class="rodape">
+      <button type="button" data-fechar>Cancelar</button>
+      <button class="primary" type="submit">Registrar</button>
+    </div>
+  </form>
+</dialog>
 
-      <label>Tipo
-        <select name="tipo">
-          <option value="entrada">Entrada (compra / reposição)</option>
-          <option value="saida">Saída (venda / perda)</option>
-        </select>
-      </label>
+<script>
+  const $ = (seletor) => document.querySelector(seletor);
 
-      <label>Quantidade
-        <input name="quantidade" type="number" min="1" step="1" value="1" required>
-      </label>
+  $('#btnSair').addEventListener('click', () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('usuario');
+    window.location.replace('/login.html');
+  });
 
-      <label>Observação
-        <input name="observacao" placeholder="Ex.: venda balcão, compra fornecedor X">
-      </label>
+  const brl = (valor) =>
+    Number(valor ?? 0).toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
 
-      <p class="erro" id="erroMov"></p>
+  const esc = (texto) =>
+    String(texto ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
 
-      <div class="rodape">
-        <button type="button" data-fechar>Cancelar</button>
-        <button class="primary" type="submit">Registrar</button>
-      </div>
-    </form>
-  </dialog>
+  let produtos = [];
+  let abaAtual = 'produtos';
+  let editandoId = null;
+  let movId = null;
 
-  <script>
-    const $ = (seletor) => document.querySelector(seletor);
+  async function api(url, opcoes = {}) {
+    const token = localStorage.getItem('token');
 
-    const brl = (valor) =>
-      valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-    const esc = (texto) =>
-      String(texto ?? '').replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[c]));
-
-    let produtos = [];
-    let abaAtual = 'produtos';
-    let editandoId = null;
-    let movId = null;
-
-    async function api(url, opcoes = {}) {
-      const resposta = await fetch(url, {
-        headers: { 'Content-Type': 'application/json' },
-        ...opcoes
-      });
-
-      if (resposta.status === 204) return null;
-
-      const dados = await resposta.json();
-      if (!resposta.ok) throw new Error(dados.erro || 'Erro inesperado.');
-      return dados;
+    if (!token) {
+      window.location.replace('/login.html');
+      throw new Error('Sessão não encontrada. Faça login novamente.');
     }
 
-    function renderResumo(resumo) {
-      $('#resumo').innerHTML = `
-        <div class="card"><small>Produtos</small><strong>${resumo.totalProdutos}</strong></div>
-        <div class="card"><small>Unidades em estoque</small><strong>${resumo.totalUnidades}</strong></div>
-        <div class="card"><small>Valor a custo</small><strong>${brl(resumo.valorCusto)}</strong></div>
-        <div class="card"><small>Valor de venda</small><strong>${brl(resumo.valorVenda)}</strong></div>
-        <div class="card ${resumo.baixoEstoque ? 'alerta' : ''}"><small>Estoque baixo</small><strong>${resumo.baixoEstoque}</strong></div>`;
-    }
-
-    function mostrarFiltros(visivel) {
-      const display = visivel ? '' : 'none';
-      $('#busca').style.display = display;
-      $('#filtroBaixo').style.display = display;
-      $('#novo').style.display = display;
-    }
-
-    async function renderHistorico() {
-      const movs = await api('/api/movimentacoes');
-
-      const linhas = movs.length
-        ? movs.map((m) => `
-            <tr>
-              <td>${new Date(m.data).toLocaleString('pt-BR')}</td>
-              <td>${esc(m.produto)}</td>
-              <td class="${m.tipo}">${m.tipo === 'entrada' ? '▲ Entrada' : '▼ Saída'}</td>
-              <td class="num">${m.quantidade}</td>
-              <td>${esc(m.observacao)}</td>
-            </tr>`).join('')
-        : `<tr><td colspan="5" class="vazio">Nenhuma movimentação ainda.</td></tr>`;
-
-      $('#tabela').innerHTML = `
-        <thead>
-          <tr>
-            <th>Data</th><th>Produto</th><th>Tipo</th>
-            <th class="num">Qtd</th><th>Observação</th>
-          </tr>
-        </thead>
-        <tbody>${linhas}</tbody>`;
-    }
-
-    function filtrarProdutos() {
-      const q = $('#busca').value.toLowerCase().trim();
-      const soBaixo = $('#soBaixo').checked;
-
-      return produtos.filter((p) =>
-        (!q || [p.nome, p.codigo, p.categoria].some((c) => c.toLowerCase().includes(q))) &&
-        (!soBaixo || p.quantidade <= p.minimo)
-      );
-    }
-
-    function linhaProduto(p) {
-      return `
-        <tr>
-          <td>${esc(p.nome)}</td>
-          <td>${esc(p.codigo) || '—'}</td>
-          <td>${esc(p.categoria) || '—'}</td>
-          <td class="num">${p.quantidade} ${p.quantidade <= p.minimo ? '<span class="badge">baixo</span>' : ''}</td>
-          <td class="num">${brl(p.custo)}</td>
-          <td class="num">${brl(p.preco)}</td>
-          <td>
-            <div class="acoes">
-              <button class="mini primary" data-mov="${p.id}">± Estoque</button>
-              <button class="mini" data-edit="${p.id}">Editar</button>
-              <button class="mini perigo" data-del="${p.id}">Excluir</button>
-            </div>
-          </td>
-        </tr>`;
-    }
-
-    function renderProdutos() {
-      const lista = filtrarProdutos();
-
-      const linhas = lista.length
-        ? lista.map(linhaProduto).join('')
-        : `<tr><td colspan="7" class="vazio">Nenhum produto encontrado. Clique em “+ Novo produto” para começar.</td></tr>`;
-
-      $('#tabela').innerHTML = `
-        <thead>
-          <tr>
-            <th>Produto</th><th>Código</th><th>Categoria</th>
-            <th class="num">Estoque</th><th class="num">Custo</th><th class="num">Venda</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>${linhas}</tbody>`;
-    }
-
-    async function desenhar() {
-      mostrarFiltros(abaAtual === 'produtos');
-
-      if (abaAtual === 'historico') {
-        await renderHistorico();
-      } else {
-        renderProdutos();
+    const resposta = await fetch(url, {
+      ...opcoes,
+      headers: {
+        ...(opcoes.headers || {}),
+        ...(opcoes.body ? { 'Content-Type': 'application/json' } : {}),
+        Authorization: `Bearer ${token}`
       }
+    });
+
+    if (resposta.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+      window.location.replace('/login.html');
+      throw new Error('Sua sessão expirou. Faça login novamente.');
     }
 
-    async function atualizar() {
-      const [resumo, lista] = await Promise.all([api('/api/resumo'), api('/api/produtos')]);
-      produtos = lista;
+    if (resposta.status === 204) return null;
+
+    const texto = await resposta.text();
+    let dados = {};
+
+    try {
+      dados = texto ? JSON.parse(texto) : {};
+    } catch {
+      dados = { erro: texto || 'Resposta inválida do servidor.' };
+    }
+
+    if (!resposta.ok) {
+      throw new Error(dados.erro || dados.message || 'Erro inesperado.');
+    }
+
+    return dados;
+  }
+
+  function renderResumo(resumo) {
+    $('#resumo').innerHTML = `
+      <div class="card">
+        <small>Produtos</small>
+        <strong>${resumo.totalProdutos}</strong>
+      </div>
+      <div class="card">
+        <small>Unidades em estoque</small>
+        <strong>${resumo.totalUnidades}</strong>
+      </div>
+      <div class="card">
+        <small>Valor de venda</small>
+        <strong>${brl(resumo.valorVenda)}</strong>
+      </div>
+      <div class="card ${resumo.baixoEstoque ? 'alerta' : ''}">
+        <small>Estoque baixo</small>
+        <strong>${resumo.baixoEstoque}</strong>
+      </div>
+    `;
+  }
+
+  function mostrarFiltros(visivel) {
+    const display = visivel ? '' : 'none';
+    $('#busca').style.display = display;
+    $('#filtroBaixo').style.display = display;
+    $('#novo').style.display = display;
+  }
+
+  
+async function renderHistorico() {
+  const tabela = $('#tabela');
+
+  tabela.innerHTML = `
+    <tbody>
+      <tr>
+        <td class="vazio">Carregando histórico...</td>
+      </tr>
+    </tbody>
+  `;
+
+  try {
+    const movimentacoes = await api('/movimentacoes');
+
+    if (!movimentacoes.length) {
+      tabela.innerHTML = `
+        <tbody>
+          <tr>
+            <td class="vazio">Nenhuma movimentação registrada.</td>
+          </tr>
+        </tbody>
+      `;
+      return;
+    }
+
+    tabela.innerHTML = `
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Produto</th>
+          <th>Código</th>
+          <th>Tipo</th>
+          <th>Quantidade</th>
+          <th>Observação</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        ${movimentacoes.map(m => {
+          const data = new Date(m.criadoEm);
+
+          return `
+            <tr>
+              <td>
+                ${Number.isNaN(data.getTime())
+                  ? '-'
+                  : data.toLocaleString('pt-BR')}
+              </td>
+
+              <td>${m.produtoNome || '-'}</td>
+
+              <td>${m.produtoCodigo || '-'}</td>
+
+              <td>
+                <span class="${m.tipo === 'entrada' ? 'entrada' : 'saida'}">
+                  ${m.tipo === 'entrada' ? 'Entrada' : 'Saída'}
+                </span>
+              </td>
+
+              <td>${m.quantidade}</td>
+
+              <td>${m.observacao || '-'}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    `;
+  } catch (erro) {
+    console.error('Erro ao carregar histórico:', erro);
+
+    tabela.innerHTML = `
+      <tbody>
+        <tr>
+          <td class="vazio">
+            Erro ao carregar o histórico: ${erro.message}
+          </td>
+        </tr>
+      </tbody>
+    `;
+  }
+}
+
+  function filtrarProdutos() {
+    const q = $('#busca').value.toLowerCase().trim();
+    const soBaixo = $('#soBaixo').checked;
+
+    return produtos.filter((p) =>
+      (
+        !q ||
+        [p.nome, p.codigo].some((c) =>
+          String(c ?? '').toLowerCase().includes(q)
+        )
+      ) &&
+      (
+        !soBaixo ||
+        Number(p.quantidade) <= Number(p.estoqueMinimo)
+      )
+    );
+  }
+
+  function linhaProduto(p) {
+    const quantidade = Number(p.quantidade || 0);
+    const estoqueMinimo = Number(p.estoqueMinimo || 0);
+    const estoqueBaixo = quantidade <= estoqueMinimo;
+
+    return `
+      <tr>
+        <td>${esc(p.nome)}</td>
+        <td>${esc(p.codigo) || '—'}</td>
+        <td class="num">
+          ${quantidade}
+          ${estoqueBaixo ? '<span class="badge">baixo</span>' : ''}
+        </td>
+        <td class="num">${brl(p.preco)}</td>
+        <td>
+          <div class="acoes">
+            <button class="mini primary" data-mov="${p.id}">± Estoque</button>
+            <button class="mini" data-edit="${p.id}">Editar</button>
+            <button class="mini perigo" data-del="${p.id}">Excluir</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function renderProdutos() {
+    const lista = filtrarProdutos();
+
+    const linhas = lista.length
+      ? lista.map(linhaProduto).join('')
+      : `
+        <tr>
+          <td colspan="5" class="vazio">
+            Nenhum produto encontrado.
+            Clique em “+ Novo produto” para começar.
+          </td>
+        </tr>
+      `;
+
+    $('#tabela').innerHTML = `
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Código</th>
+          <th class="num">Estoque</th>
+          <th class="num">Venda</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>${linhas}</tbody>
+    `;
+  }
+
+  async function desenhar() {
+    mostrarFiltros(abaAtual === 'produtos');
+
+    if (abaAtual === 'historico') {
+      await renderHistorico();
+    } else {
+      renderProdutos();
+    }
+  }
+
+  // Atualizar produtos e resumo
+  async function atualizar() {
+    try {
+      console.log('Iniciando carregamento dos produtos...');
+
+      const respostaProdutos = await api('/produtos');
+
+      console.log('Produtos recebidos:', respostaProdutos);
+
+      if (!Array.isArray(respostaProdutos)) {
+        throw new Error('A API não retornou uma lista de produtos.');
+      }
+
+      produtos = respostaProdutos;
+
+      console.log('Quantidade de produtos:', produtos.length);
+
+      const resumo = {
+        totalProdutos: produtos.length,
+
+        totalUnidades: produtos.reduce(
+          (total, p) => total + Number(p.quantidade || 0),
+          0
+        ),
+
+        valorVenda: produtos.reduce(
+          (total, p) =>
+            total + Number(p.preco || 0) * Number(p.quantidade || 0),
+          0
+        ),
+
+        baixoEstoque: produtos.filter(
+          (p) => Number(p.quantidade) <= Number(p.estoqueMinimo)
+        ).length
+      };
+
       renderResumo(resumo);
       await desenhar();
+
+      console.log('Tabela atualizada com sucesso.');
+
+    } catch (erro) {
+      console.error('Erro ao carregar estoque:', erro);
+
+      $('#tabela').innerHTML = `
+        <tbody>
+          <tr>
+            <td class="vazio">
+              Não foi possível carregar os produtos.
+              Verifique o Console para mais detalhes.
+            </td>
+          </tr>
+        </tbody>
+      `;
+
+      alert('Não foi possível carregar os produtos: ' + erro.message);
     }
+  }
 
-    function abrirNovoProduto() {
-      editandoId = null;
-      $('#formProduto').reset();
-      $('#tituloProduto').textContent = 'Novo produto';
-      $('#lblQtd').style.display = '';
-      $('#erroProduto').textContent = '';
-      $('#dlgProduto').showModal();
+  function abrirNovoProduto() {
+    editandoId = null;
+    $('#formProduto').reset();
+    $('#tituloProduto').textContent = 'Novo produto';
+    $('#lblQtd').style.display = '';
+    $('#erroProduto').textContent = '';
+    $('#dlgProduto').showModal();
+  }
+
+  function abrirEditarProduto(p) {
+    if (!p) return;
+
+    editandoId = p.id;
+
+    const form = $('#formProduto');
+    form.reset();
+
+    form.elements.nome.value = p.nome ?? '';
+    form.elements.codigo.value = p.codigo ?? '';
+    form.elements.preco.value = p.preco ?? 0;
+    form.elements.estoqueMinimo.value = p.estoqueMinimo ?? 0;
+
+    $('#tituloProduto').textContent = 'Editar produto';
+    $('#lblQtd').style.display = 'none';
+    $('#erroProduto').textContent = '';
+    $('#dlgProduto').showModal();
+  }
+
+  function abrirMovimentacao(p) {
+    if (!p) return;
+
+    movId = p.id;
+
+    $('#formMov').reset();
+    $('#tituloMov').textContent = `${p.nome} — em estoque: ${p.quantidade}`;
+    $('#erroMov').textContent = '';
+    $('#dlgMov').showModal();
+  }
+
+  async function excluirProduto(p) {
+    if (!p) return;
+
+    const confirmar = confirm(
+      `Excluir "${p.nome}"? Essa ação não pode ser desfeita.`
+    );
+
+    if (!confirmar) return;
+
+    try {
+      await api(`/auth/produtos/${p.id}`, { method: 'DELETE' });
+      await atualizar();
+    } catch (erro) {
+      alert('Não foi possível excluir o produto: ' + erro.message);
     }
+  }
 
-    function abrirEditarProduto(p) {
-      editandoId = p.id;
+  document.querySelectorAll('.tab').forEach((botao) => {
+    botao.addEventListener('click', () => {
+      abaAtual = botao.dataset.aba;
 
-      const form = $('#formProduto');
-      form.reset();
-      for (const campo of ['nome', 'codigo', 'categoria', 'custo', 'preco', 'minimo']) {
-        form.elements[campo].value = p[campo];
-      }
+      document.querySelectorAll('.tab').forEach((x) => {
+        x.classList.toggle('ativa', x === botao);
+      });
 
-      $('#tituloProduto').textContent = 'Editar produto';
-      $('#lblQtd').style.display = 'none';
-      $('#erroProduto').textContent = '';
-      $('#dlgProduto').showModal();
-    }
-
-    function abrirMovimentacao(p) {
-      movId = p.id;
-      $('#formMov').reset();
-      $('#tituloMov').textContent = `${p.nome} — em estoque: ${p.quantidade}`;
-      $('#erroMov').textContent = '';
-      $('#dlgMov').showModal();
-    }
-
-    async function excluirProduto(p) {
-      if (!confirm(`Excluir "${p.nome}"? Essa ação não pode ser desfeita.`)) return;
-      await api(`/api/produtos/${p.id}`, { method: 'DELETE' });
-      atualizar();
-    }
-
-    document.querySelectorAll('.tab').forEach((botao) => {
-      botao.addEventListener('click', () => {
-        abaAtual = botao.dataset.aba;
-        document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('ativa', x === botao));
-        desenhar();
+      desenhar().catch((erro) => {
+        alert('Não foi possível abrir esta aba: ' + erro.message);
       });
     });
+  });
 
-    $('#busca').addEventListener('input', desenhar);
-    $('#soBaixo').addEventListener('change', desenhar);
+  $('#busca').addEventListener('input', desenhar);
+  $('#soBaixo').addEventListener('change', desenhar);
 
-    document.querySelectorAll('[data-fechar]').forEach((botao) => {
-      botao.addEventListener('click', () => botao.closest('dialog').close());
+  document.querySelectorAll('[data-fechar]').forEach((botao) => {
+    botao.addEventListener('click', () => {
+      botao.closest('dialog').close();
     });
+  });
 
-    $('#novo').addEventListener('click', abrirNovoProduto);
+  $('#novo').addEventListener('click', abrirNovoProduto);
 
-    $('#tabela').addEventListener('click', (e) => {
-      const botao = e.target.closest('button');
-      if (!botao) return;
+  $('#tabela').addEventListener('click', (e) => {
+    const botao = e.target.closest('button');
+    if (!botao) return;
 
-      const achar = (id) => produtos.find((x) => x.id == id);
+    const achar = (id) => produtos.find((x) => x.id == id);
 
-      if (botao.dataset.edit) abrirEditarProduto(achar(botao.dataset.edit));
-      else if (botao.dataset.mov) abrirMovimentacao(achar(botao.dataset.mov));
-      else if (botao.dataset.del) excluirProduto(achar(botao.dataset.del));
-    });
+    if (botao.dataset.edit) {
+      abrirEditarProduto(achar(botao.dataset.edit));
+    } else if (botao.dataset.mov) {
+      abrirMovimentacao(achar(botao.dataset.mov));
+    } else if (botao.dataset.del) {
+      excluirProduto(achar(botao.dataset.del));
+    }
+  });
 
-    $('#formProduto').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const corpo = Object.fromEntries(new FormData(e.target));
+  $('#formProduto').addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-      try {
-        await api(
-          editandoId ? `/api/produtos/${editandoId}` : '/api/produtos',
-          { method: editandoId ? 'PUT' : 'POST', body: JSON.stringify(corpo) }
-        );
-        $('#dlgProduto').close();
-        atualizar();
-      } catch (err) {
-        $('#erroProduto').textContent = err.message;
-      }
-    });
+    const dadosFormulario = Object.fromEntries(new FormData(e.target));
 
-    $('#formMov').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const corpo = Object.fromEntries(new FormData(e.target));
+    const corpo = {
+      nome: dadosFormulario.nome.trim(),
+      codigo: dadosFormulario.codigo.trim(),
+      preco: Number(dadosFormulario.preco || 0),
+      estoqueMinimo: Number(dadosFormulario.estoqueMinimo || 0),
 
-      try {
-        await api(`/api/produtos/${movId}/movimentacoes`, {
-          method: 'POST',
+      ...(
+        !editandoId
+          ? { quantidade: Number(dadosFormulario.quantidade || 0) }
+          : {}
+      )
+    };
+
+    try {
+      await api(
+        editandoId ? `/auth/produtos/${editandoId}` : '/auth/produtos',
+        {
+          method: editandoId ? 'PUT' : 'POST',
           body: JSON.stringify(corpo)
-        });
-        $('#dlgMov').close();
-        atualizar();
-      } catch (err) {
-        $('#erroMov').textContent = err.message;
-      }
-    });
+        }
+      );
 
-    atualizar();
-  </script>
+      $('#dlgProduto').close();
+      await atualizar();
+
+    } catch (erro) {
+      $('#erroProduto').textContent = erro.message;
+    }
+  });
+
+  $('#formMov').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const dadosFormulario = Object.fromEntries(new FormData(e.target));
+
+    const corpo = {
+      tipo: dadosFormulario.tipo,
+      quantidade: Number(dadosFormulario.quantidade),
+      observacao: dadosFormulario.observacao.trim()
+    };
+
+    try {
+      await api(`/produto/${movId}/movimentacao`, {
+        method: 'POST',
+        body: JSON.stringify(corpo)
+      });
+
+      $('#dlgMov').close();
+      await atualizar();
+
+    } catch (erro) {
+      $('#erroMov').textContent = erro.message;
+    }
+  });
+
+  // Carregar os dados ao abrir a página
+  atualizar();
+</script>
+
 </body>
 </html>
+
