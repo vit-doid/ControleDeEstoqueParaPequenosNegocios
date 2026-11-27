@@ -1,7 +1,8 @@
+
 {
   "versao": 1,
   "tema": "Controle de Estoque",
-  "descricao": "Comerciantes cadastram produtos e registram entradas e saídas do estoque. Tudo é privado: cada usuário enxerga e altera apenas o que cadastrou.",
+  "descricao": "Comerciantes cadastram produtos e registram entradas e saídas do estoque. Tudo é privado: cada usuário enxerga e altera apenas os registros que cadastrou.",
   "rotas": [
     {
       "metodo": "GET",
@@ -12,361 +13,535 @@
         {
           "descricao": "API no ar",
           "requisicao": null,
-          "resposta": { "status": "ok" },
+          "resposta": {
+            "status": "ok"
+          },
           "status": 200
-        }
-      ]
-    },
-    {
-      "metodo": "GET",
-      "caminho": "/produtos",
-      "acesso": "logado",
-      "descricao": "Lista os produtos do usuário logado.",
-      "exemplos": [
-        {
-          "descricao": "Lista os produtos do usuário",
-          "requisicao": null,
-          "resposta": [
-            { "id": 1, "nome": "Coxinha", "codigo": "COX01", "preco": 6.5, "quantidade": 50, "estoqueMinimo": 10, "usuarioId": 3 }
-          ],
-          "status": 200
-        },
-        {
-          "descricao": "Sem token",
-          "requisicao": null,
-          "resposta": { "erro": "Token ausente ou inválido" },
-          "status": 401
-        }
-      ]
-    },
-    {
-      "metodo": "GET",
-      "caminho": "/produtos/baixo-estoque",
-      "acesso": "logado",
-      "descricao": "Lista os produtos do usuário logado cuja quantidade está igual ou abaixo do estoqueMinimo.",
-      "exemplos": [
-        {
-          "descricao": "Lista produtos com estoque baixo",
-          "requisicao": null,
-          "resposta": [
-            { "id": 2, "nome": "Pastel", "codigo": "PAS01", "preco": 7, "quantidade": 4, "estoqueMinimo": 10, "usuarioId": 3 }
-          ],
-          "status": 200
-        },
-        {
-          "descricao": "Sem token",
-          "requisicao": null,
-          "resposta": { "erro": "Token ausente ou inválido" },
-          "status": 401
-        }
-      ]
-    },
-    {
-      "metodo": "GET",
-      "caminho": "/produtos/:id",
-      "acesso": "dono",
-      "descricao": "Detalha um produto. Só o dono pode.",
-      "exemplos": [
-        {
-          "descricao": "Dono consulta o produto",
-          "requisicao": null,
-          "resposta": { "id": 1, "nome": "Coxinha", "codigo": "COX01", "preco": 6.5, "quantidade": 50, "estoqueMinimo": 10, "usuarioId": 3 },
-          "status": 200
-        },
-        {
-          "descricao": "Sem token",
-          "requisicao": null,
-          "resposta": { "erro": "Token ausente ou inválido" },
-          "status": 401
-        },
-        {
-          "descricao": "Logado, mas não é o dono",
-          "requisicao": null,
-          "resposta": { "erro": "Sem permissão para acessar este produto" },
-          "status": 403
-        },
-        {
-          "descricao": "Produto não existe",
-          "requisicao": null,
-          "resposta": { "erro": "Produto não encontrado" },
-          "status": 404
         }
       ]
     },
     {
       "metodo": "POST",
-      "caminho": "/produtos",
-      "acesso": "logado",
-      "descricao": "Cadastra um produto. O dono é quem está logado e a quantidade inicia em 0.",
+      "caminho": "/auth/cadastro",
+      "acesso": "aberto",
+      "descricao": "Cadastra um novo usuário.",
       "exemplos": [
         {
-          "descricao": "Dados válidos",
-          "requisicao": { "nome": "Coxinha", "codigo": "COX01", "preco": 6.5, "estoqueMinimo": 10 },
-          "resposta": { "id": 1, "nome": "Coxinha", "codigo": "COX01", "preco": 6.5, "quantidade": 0, "estoqueMinimo": 10, "usuarioId": 3 },
+          "descricao": "Dados de cadastro",
+          "requisicao": {
+            "nome": "João Silva",
+            "email": "joao@email.com",
+            "senha": "123456"
+          },
+          "resposta": {
+            "mensagem": "Usuário cadastrado com sucesso"
+          },
           "status": 201
         },
         {
-          "descricao": "Falta o código",
-          "requisicao": { "nome": "Coxinha", "preco": 6.5 },
-          "resposta": { "erro": "Campo obrigatório ausente: codigo" },
+          "descricao": "E-mail já cadastrado",
+          "requisicao": {
+            "nome": "João Silva",
+            "email": "admin@estoque.com",
+            "senha": "123456"
+          },
+          "resposta": {
+            "erro": "E-mail já cadastrado"
+          },
+          "status": 400
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "caminho": "/auth/login",
+      "acesso": "aberto",
+      "descricao": "Autentica o usuário e retorna um token de acesso.",
+      "exemplos": [
+        {
+          "descricao": "Login válido",
+          "requisicao": {
+            "email": "admin@estoque.com",
+            "senha": "123456"
+          },
+          "resposta": {
+            "token": "TOKEN_DE_ACESSO"
+          },
+          "status": 200
+        },
+        {
+          "descricao": "E-mail ou senha incorretos",
+          "requisicao": {
+            "email": "usuario@email.com",
+            "senha": "senhaerrada"
+          },
+          "resposta": {
+            "erro": "E-mail ou senha inválidos"
+          },
+          "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/auth/perfil",
+      "acesso": "logado",
+      "descricao": "Retorna os dados do usuário autenticado.",
+      "exemplos": [
+        {
+          "descricao": "Consulta do perfil",
+          "requisicao": null,
+          "resposta": {
+            "id": 1,
+            "nome": "Loja Exemplo",
+            "email": "admin@estoque.com"
+          },
+          "status": 200
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
+          "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/produtos",
+      "acesso": "logado",
+      "descricao": "Lista os produtos pertencentes ao usuário autenticado.",
+      "exemplos": [
+        {
+          "descricao": "Lista os produtos",
+          "requisicao": null,
+          "resposta": [
+            {
+              "id": 1,
+              "nome": "Arroz",
+              "codigo": "ALI-000",
+              "preco": 6.5,
+              "quantidade": 50,
+              "estoqueMinimo": 10,
+              "usuarioId": 1
+            }
+          ],
+          "status": 200
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
+          "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/auth/produtos/baixo-estoque",
+      "acesso": "logado",
+      "descricao": "Lista os produtos do usuário cuja quantidade está igual ou abaixo do estoque mínimo.",
+      "exemplos": [
+        {
+          "descricao": "Produto com estoque baixo",
+          "requisicao": null,
+          "resposta": [
+            {
+              "id": 2,
+              "nome": "Pastel",
+              "codigo": "PAS01",
+              "preco": 7,
+              "quantidade": 4,
+              "estoqueMinimo": 10,
+              "usuarioId": 1
+            }
+          ],
+          "status": 200
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
+          "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "caminho": "/auth/produtos",
+      "acesso": "logado",
+      "descricao": "Cadastra um produto para o usuário autenticado. A quantidade inicial é zero.",
+      "exemplos": [
+        {
+          "descricao": "Dados válidos",
+          "requisicao": {
+            "nome": "Coxinha",
+            "codigo": "COX01",
+            "preco": 6.5,
+            "estoqueMinimo": 10
+          },
+          "resposta": {
+            "id": 1,
+            "nome": "Coxinha",
+            "codigo": "COX01",
+            "preco": 6.5,
+            "quantidade": 0,
+            "estoqueMinimo": 10,
+            "usuarioId": 1
+          },
+          "status": 201
+        },
+        {
+          "descricao": "Campo obrigatório ausente",
+          "requisicao": {
+            "nome": "Coxinha",
+            "preco": 6.5
+          },
+          "resposta": {
+            "erro": "Campo obrigatório ausente: codigo"
+          },
           "status": 400
         },
         {
-          "descricao": "Preço negativo",
-          "requisicao": { "nome": "Coxinha", "codigo": "COX01", "preco": -3 },
-          "resposta": { "erro": "Preço deve ser maior que zero" },
-          "status": 400
-        },
-        {
-          "descricao": "Código já usado por este usuário",
-          "requisicao": { "nome": "Coxinha de Frango", "codigo": "COX01", "preco": 7 },
-          "resposta": { "erro": "Já existe um produto com este código" },
+          "descricao": "Preço inválido",
+          "requisicao": {
+            "nome": "Coxinha",
+            "codigo": "COX01",
+            "preco": -3
+          },
+          "resposta": {
+            "erro": "Preço deve ser maior que zero"
+          },
           "status": 400
         },
         {
           "descricao": "Sem token",
-          "requisicao": { "nome": "Coxinha", "codigo": "COX01", "preco": 6.5 },
-          "resposta": { "erro": "Token ausente ou inválido" },
+          "requisicao": {
+            "nome": "Coxinha",
+            "codigo": "COX01",
+            "preco": 6.5
+          },
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
           "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/auth/produtos/:id",
+      "acesso": "dono",
+      "descricao": "Detalha um produto. Somente o usuário que cadastrou pode acessar.",
+      "exemplos": [
+        {
+          "descricao": "Dono consulta o produto",
+          "requisicao": null,
+          "resposta": {
+            "id": 1,
+            "nome": "Coxinha",
+            "codigo": "COX01",
+            "preco": 6.5,
+            "quantidade": 50,
+            "estoqueMinimo": 10,
+            "usuarioId": 1
+          },
+          "status": 200
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
+          "status": 401
+        },
+        {
+          "descricao": "Usuário não é o dono",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Sem permissão para acessar este produto"
+          },
+          "status": 403
+        },
+        {
+          "descricao": "Produto inexistente",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Produto não encontrado"
+          },
+          "status": 404
         }
       ]
     },
     {
       "metodo": "PUT",
-      "caminho": "/produtos/:id",
+      "caminho": "/auth/produtos/:id",
       "acesso": "dono",
-      "descricao": "Altera os dados de um produto. Só o dono pode. A quantidade não é alterada aqui, apenas por movimentações.",
+      "descricao": "Altera os dados de um produto. A quantidade é alterada somente por movimentações.",
       "exemplos": [
         {
-          "descricao": "Dono altera o produto",
-          "requisicao": { "nome": "Coxinha de Frango", "codigo": "COX01", "preco": 7, "estoqueMinimo": 15 },
-          "resposta": { "id": 1, "nome": "Coxinha de Frango", "codigo": "COX01", "preco": 7, "quantidade": 50, "estoqueMinimo": 15, "usuarioId": 3 },
+          "descricao": "Dados válidos",
+          "requisicao": {
+            "nome": "Coxinha de Frango",
+            "codigo": "COX01",
+            "preco": 7,
+            "estoqueMinimo": 15
+          },
+          "resposta": {
+            "id": 1,
+            "nome": "Coxinha de Frango",
+            "codigo": "COX01",
+            "preco": 7,
+            "quantidade": 50,
+            "estoqueMinimo": 15,
+            "usuarioId": 1
+          },
           "status": 200
         },
         {
-          "descricao": "Preço zero",
-          "requisicao": { "nome": "Coxinha", "codigo": "COX01", "preco": 0 },
-          "resposta": { "erro": "Preço deve ser maior que zero" },
-          "status": 400
-        },
-        {
-          "descricao": "Código já usado em outro produto do usuário",
-          "requisicao": { "nome": "Coxinha", "codigo": "PAS01", "preco": 6.5 },
-          "resposta": { "erro": "Já existe um produto com este código" },
-          "status": 400
-        },
-        {
-          "descricao": "Sem token",
-          "requisicao": { "nome": "Coxinha", "codigo": "COX01", "preco": 6.5 },
-          "resposta": { "erro": "Token ausente ou inválido" },
-          "status": 401
-        },
-        {
-          "descricao": "Logado, mas não é o dono",
-          "requisicao": { "nome": "Coxinha", "codigo": "COX01", "preco": 6.5 },
-          "resposta": { "erro": "Sem permissão para alterar este produto" },
-          "status": 403
-        },
-        {
-          "descricao": "Produto não existe",
-          "requisicao": { "nome": "Coxinha", "codigo": "COX01", "preco": 6.5 },
-          "resposta": { "erro": "Produto não encontrado" },
+          "descricao": "Produto inexistente",
+          "requisicao": {
+            "nome": "Coxinha",
+            "codigo": "COX01",
+            "preco": 6.5
+          },
+          "resposta": {
+            "erro": "Produto não encontrado"
+          },
           "status": 404
         }
       ]
     },
     {
       "metodo": "DELETE",
-      "caminho": "/produtos/:id",
+      "caminho": "/auth/produtos/:id",
       "acesso": "dono",
-      "descricao": "Remove um produto e suas movimentações. Só o dono pode.",
+      "descricao": "Remove um produto. Somente o dono pode remover.",
       "exemplos": [
         {
-          "descricao": "Dono remove o produto",
+          "descricao": "Produto removido",
           "requisicao": null,
           "resposta": null,
           "status": 204
         },
         {
-          "descricao": "Sem token",
+          "descricao": "Produto inexistente",
           "requisicao": null,
-          "resposta": { "erro": "Token ausente ou inválido" },
-          "status": 401
-        },
-        {
-          "descricao": "Logado, mas não é o dono",
-          "requisicao": null,
-          "resposta": { "erro": "Sem permissão para remover este produto" },
-          "status": 403
-        },
-        {
-          "descricao": "Produto não existe",
-          "requisicao": null,
-          "resposta": { "erro": "Produto não encontrado" },
+          "resposta": {
+            "erro": "Produto não encontrado"
+          },
           "status": 404
         }
       ]
     },
     {
       "metodo": "POST",
-      "caminho": "/produtos/:id/movimentacoes",
+      "caminho": "/produto/:id/movimentacao",
       "acesso": "dono",
-      "descricao": "Registra uma entrada ou saída de estoque para o produto e atualiza a quantidade do produto na mesma transação. Só o dono do produto pode.",
+      "descricao": "Registra uma entrada ou saída e atualiza a quantidade do produto na mesma transação.",
       "exemplos": [
         {
           "descricao": "Entrada válida",
-          "requisicao": { "tipo": "entrada", "quantidade": 30, "observacao": "compra do fornecedor" },
-          "resposta": { "id": 1, "produtoId": 1, "tipo": "entrada", "quantidade": 30, "observacao": "compra do fornecedor", "usuarioId": 3 },
+          "requisicao": {
+            "tipo": "entrada",
+            "quantidade": 30,
+            "observacao": "Compra do fornecedor"
+          },
+          "resposta": {
+            "id": 1,
+            "produtoId": 1,
+            "tipo": "entrada",
+            "quantidade": 30,
+            "observacao": "Compra do fornecedor",
+            "usuarioId": 1
+          },
           "status": 201
         },
         {
           "descricao": "Saída válida",
-          "requisicao": { "tipo": "saida", "quantidade": 5, "observacao": "venda balcão" },
-          "resposta": { "id": 2, "produtoId": 1, "tipo": "saida", "quantidade": 5, "observacao": "venda balcão", "usuarioId": 3 },
+          "requisicao": {
+            "tipo": "saida",
+            "quantidade": 5,
+            "observacao": "Venda balcão"
+          },
+          "resposta": {
+            "id": 2,
+            "produtoId": 1,
+            "tipo": "saida",
+            "quantidade": 5,
+            "observacao": "Venda balcão",
+            "usuarioId": 1
+          },
           "status": 201
         },
         {
-          "descricao": "Falta o tipo",
-          "requisicao": { "quantidade": 5 },
-          "resposta": { "erro": "Campo obrigatório ausente: tipo" },
-          "status": 400
-        },
-        {
           "descricao": "Tipo inválido",
-          "requisicao": { "tipo": "devolucao", "quantidade": 5 },
-          "resposta": { "erro": "Tipo deve ser 'entrada' ou 'saida'" },
+          "requisicao": {
+            "tipo": "devolucao",
+            "quantidade": 5
+          },
+          "resposta": {
+            "erro": "Tipo deve ser 'entrada' ou 'saída'"
+          },
           "status": 400
         },
         {
-          "descricao": "Quantidade zero ou negativa",
-          "requisicao": { "tipo": "entrada", "quantidade": 0 },
-          "resposta": { "erro": "Quantidade deve ser maior que zero" },
+          "descricao": "Quantidade inválida",
+          "requisicao": {
+            "tipo": "entrada",
+            "quantidade": 0
+          },
+          "resposta": {
+            "erro": "Quantidade deve ser maior que zero"
+          },
           "status": 400
         },
         {
-          "descricao": "Saída maior que o estoque atual",
-          "requisicao": { "tipo": "saida", "quantidade": 999 },
-          "resposta": { "erro": "Estoque insuficiente para esta saída" },
+          "descricao": "Estoque insuficiente",
+          "requisicao": {
+            "tipo": "saida",
+            "quantidade": 999
+          },
+          "resposta": {
+            "erro": "Estoque insuficiente para esta saída"
+          },
           "status": 400
         },
         {
-          "descricao": "Sem token",
-          "requisicao": { "tipo": "entrada", "quantidade": 30 },
-          "resposta": { "erro": "Token ausente ou inválido" },
-          "status": 401
-        },
-        {
-          "descricao": "Logado, mas não é o dono do produto",
-          "requisicao": { "tipo": "entrada", "quantidade": 30 },
-          "resposta": { "erro": "Sem permissão para movimentar este produto" },
-          "status": 403
-        },
-        {
-          "descricao": "Produto não existe",
-          "requisicao": { "tipo": "entrada", "quantidade": 30 },
-          "resposta": { "erro": "Produto não encontrado" },
+          "descricao": "Produto inexistente",
+          "requisicao": {
+            "tipo": "entrada",
+            "quantidade": 30
+          },
+          "resposta": {
+            "erro": "Produto não encontrado"
+          },
           "status": 404
         }
       ]
     },
     {
       "metodo": "GET",
-      "caminho": "/produtos/:id/movimentacoes",
+      "caminho": "/produto/:id/movimentacao",
       "acesso": "dono",
-      "descricao": "Lista as movimentações de um produto. Só o dono do produto pode.",
+      "descricao": "Lista as movimentações de um produto. Somente o dono pode acessar.",
       "exemplos": [
         {
-          "descricao": "Lista as movimentações do produto",
+          "descricao": "Lista movimentações",
           "requisicao": null,
           "resposta": [
-            { "id": 1, "produtoId": 1, "tipo": "entrada", "quantidade": 30, "observacao": "compra do fornecedor", "usuarioId": 3 },
-            { "id": 2, "produtoId": 1, "tipo": "saida", "quantidade": 5, "observacao": "venda balcão", "usuarioId": 3 }
+            {
+              "id": 1,
+              "produtoId": 1,
+              "tipo": "entrada",
+              "quantidade": 30,
+              "observacao": "Compra do fornecedor",
+              "usuarioId": 1
+            }
+          ],
+          "status": 200
+        },
+        {
+          "descricao": "Produto inexistente",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Produto não encontrado"
+          },
+          "status": 404
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/movimentacoes",
+      "acesso": "logado",
+      "descricao": "Lista todas as movimentações pertencentes ao usuário autenticado, incluindo o nome e código dos produtos.",
+      "exemplos": [
+        {
+          "descricao": "Histórico geral",
+          "requisicao": null,
+          "resposta": [
+            {
+              "id": 1,
+              "produtoId": 1,
+              "tipo": "entrada",
+              "quantidade": 30,
+              "observacao": "Compra do fornecedor",
+              "usuarioId": 1,
+              "produtoNome": "Arroz",
+              "produtoCodigo": "ALI-000"
+            }
           ],
           "status": 200
         },
         {
           "descricao": "Sem token",
           "requisicao": null,
-          "resposta": { "erro": "Token ausente ou inválido" },
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
           "status": 401
-        },
-        {
-          "descricao": "Logado, mas não é o dono do produto",
-          "requisicao": null,
-          "resposta": { "erro": "Sem permissão para acessar este produto" },
-          "status": 403
-        },
-        {
-          "descricao": "Produto não existe",
-          "requisicao": null,
-          "resposta": { "erro": "Produto não encontrado" },
-          "status": 404
         }
       ]
     },
     {
       "metodo": "GET",
-      "caminho": "/movimentacoes/:id",
+      "caminho": "/movimentacao/:id",
       "acesso": "dono",
-      "descricao": "Detalha uma movimentação. Só o dono pode.",
+      "descricao": "Detalha uma movimentação. Somente o usuário responsável pode acessar.",
       "exemplos": [
         {
-          "descricao": "Dono consulta a movimentação",
+          "descricao": "Consulta movimentação",
           "requisicao": null,
-          "resposta": { "id": 1, "produtoId": 1, "tipo": "entrada", "quantidade": 30, "observacao": "compra do fornecedor", "usuarioId": 3 },
+          "resposta": {
+            "id": 1,
+            "produtoId": 1,
+            "tipo": "entrada",
+            "quantidade": 30,
+            "observacao": "Compra do fornecedor",
+            "usuarioId": 1
+          },
           "status": 200
         },
         {
-          "descricao": "Sem token",
+          "descricao": "Movimentação inexistente",
           "requisicao": null,
-          "resposta": { "erro": "Token ausente ou inválido" },
-          "status": 401
-        },
-        {
-          "descricao": "Logado, mas não é o dono",
-          "requisicao": null,
-          "resposta": { "erro": "Sem permissão para acessar esta movimentação" },
-          "status": 403
-        },
-        {
-          "descricao": "Movimentação não existe",
-          "requisicao": null,
-          "resposta": { "erro": "Movimentação não encontrada" },
+          "resposta": {
+            "erro": "Movimentação não encontrada"
+          },
           "status": 404
         }
       ]
     },
     {
       "metodo": "DELETE",
-      "caminho": "/movimentacoes/:id",
+      "caminho": "/movimentacao/:id",
       "acesso": "dono",
-      "descricao": "Remove uma movimentação e desfaz seu efeito na quantidade do produto, na mesma transação. Só o dono pode.",
+      "descricao": "Remove uma movimentação e desfaz seu efeito na quantidade do produto na mesma transação.",
       "exemplos": [
         {
-          "descricao": "Dono remove a movimentação",
+          "descricao": "Movimentação removida",
           "requisicao": null,
           "resposta": null,
           "status": 204
         },
         {
-          "descricao": "Sem token",
+          "descricao": "Movimentação inexistente",
           "requisicao": null,
-          "resposta": { "erro": "Token ausente ou inválido" },
-          "status": 401
-        },
-        {
-          "descricao": "Logado, mas não é o dono",
-          "requisicao": null,
-          "resposta": { "erro": "Sem permissão para remover esta movimentação" },
-          "status": 403
-        },
-        {
-          "descricao": "Movimentação não existe",
-          "requisicao": null,
-          "resposta": { "erro": "Movimentação não encontrada" },
+          "resposta": {
+            "erro": "Movimentação não encontrada"
+          },
           "status": 404
         }
       ]
     }
   ]
 }
+
