@@ -6,12 +6,17 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
-    "start": "node --env-file-if-exists=.env src/server.js"
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "api": "node --env-file-if-exists=.env src/api.js",
+    "dev:api": "node --env-file-if-exists=.env --watch src/api.js"
   },
   "engines": {
     "node": ">=22.13"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "bcryptjs": "^3.0.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.14.0"
   }
 }
