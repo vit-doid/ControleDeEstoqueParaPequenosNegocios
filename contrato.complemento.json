@@ -1,0 +1,248 @@
+{
+  "_aviso": "Complemento do contrato.json, feito a partir da Ficha de planejamento da API. O contrato.json original não foi alterado.",
+  "entidades": {
+    "Usuario": {
+      "visibilidade": "privado",
+      "dono": "o próprio usuário",
+      "campos": [
+        {
+          "campo": "id",
+          "tipo": "número",
+          "obrigatorio": false,
+          "regra": "gerado automaticamente"
+        },
+        {
+          "campo": "nome",
+          "tipo": "texto",
+          "obrigatorio": true
+        },
+        {
+          "campo": "email",
+          "tipo": "texto",
+          "obrigatorio": true,
+          "regra": "não pode repetir"
+        },
+        {
+          "campo": "senha",
+          "tipo": "texto",
+          "obrigatorio": true,
+          "regra": "salva como hash; nunca volta na resposta"
+        }
+      ]
+    },
+    "Produto": {
+      "visibilidade": "privado",
+      "dono": "usuário que cadastrou",
+      "campos": [
+        {
+          "campo": "id",
+          "tipo": "número",
+          "obrigatorio": false,
+          "regra": "gerado automaticamente"
+        },
+        {
+          "campo": "nome",
+          "tipo": "texto",
+          "obrigatorio": true
+        },
+        {
+          "campo": "codigo",
+          "tipo": "texto",
+          "obrigatorio": true,
+          "regra": "não pode repetir"
+        },
+        {
+          "campo": "preco",
+          "tipo": "número",
+          "obrigatorio": true,
+          "regra": "maior que 0"
+        },
+        {
+          "campo": "quantidade",
+          "tipo": "número",
+          "obrigatorio": false,
+          "regra": "gerada pela movimentação"
+        },
+        {
+          "campo": "estoqueMinimo",
+          "tipo": "número",
+          "obrigatorio": false,
+          "regra": "opcional, alerta de reposição"
+        },
+        {
+          "campo": "usuarioId",
+          "tipo": "número",
+          "obrigatorio": false,
+          "regra": "dono, vem do token"
+        }
+      ]
+    },
+    "Movimentacao": {
+      "visibilidade": "privado",
+      "dono": "usuário que registrou",
+      "campos": [
+        {
+          "campo": "id",
+          "tipo": "número",
+          "obrigatorio": false,
+          "regra": "gerado automaticamente"
+        },
+        {
+          "campo": "produtoId",
+          "tipo": "número",
+          "obrigatorio": true,
+          "regra": "o produto precisa existir (vem da URL)"
+        },
+        {
+          "campo": "tipo",
+          "tipo": "texto",
+          "obrigatorio": true,
+          "regra": "'entrada' ou 'saída'"
+        },
+        {
+          "campo": "quantidade",
+          "tipo": "número",
+          "obrigatorio": true,
+          "regra": "maior que 0; saída não pode passar do estoque"
+        },
+        {
+          "campo": "observacao",
+          "tipo": "texto",
+          "obrigatorio": false,
+          "regra": "opcional"
+        },
+        {
+          "campo": "usuarioId",
+          "tipo": "número",
+          "obrigatorio": false,
+          "regra": "dono, vem do token"
+        }
+      ]
+    }
+  },
+  "relacionamentos": [
+    "Um usuário cadastra vários produtos, e cada produto pertence a um usuário.",
+    "Um produto tem várias movimentações, e cada movimentação pertence a um produto.",
+    "Um usuário registra várias movimentações, e cada movimentação pertence a um usuário."
+  ],
+  "rotas": [
+    {
+      "metodo": "POST",
+      "caminho": "/auth/cadastro",
+      "acesso": "aberto",
+      "descricao": "Cria uma conta.",
+      "exemplos": [
+        {
+          "descricao": "Dados válidos",
+          "requisicao": {
+            "nome": "Maria",
+            "email": "maria@email.com",
+            "senha": "123456"
+          },
+          "resposta": {
+            "id": 2,
+            "nome": "Maria",
+            "email": "maria@email.com"
+          },
+          "status": 201
+        },
+        {
+          "descricao": "E-mail já usado",
+          "requisicao": {
+            "nome": "Maria",
+            "email": "maria@email.com",
+            "senha": "123456"
+          },
+          "resposta": {
+            "erro": "E-mail já cadastrado"
+          },
+          "status": 400
+        },
+        {
+          "descricao": "Falta o nome",
+          "requisicao": {
+            "email": "maria@email.com",
+            "senha": "123456"
+          },
+          "resposta": {
+            "erro": "Campo obrigatório ausente: nome"
+          },
+          "status": 400
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "caminho": "/auth/login",
+      "acesso": "aberto",
+      "descricao": "Entra e recebe o token.",
+      "exemplos": [
+        {
+          "descricao": "Credenciais corretas",
+          "requisicao": {
+            "email": "admin@estoque.com",
+            "senha": "123456"
+          },
+          "resposta": {
+            "token": "<jwt>",
+            "usuario": {
+              "id": 1,
+              "nome": "Loja Exemplo",
+              "email": "admin@estoque.com"
+            }
+          },
+          "status": 200
+        },
+        {
+          "descricao": "E-mail ou senha errados",
+          "requisicao": {
+            "email": "admin@estoque.com",
+            "senha": "errada"
+          },
+          "resposta": {
+            "erro": "E-mail ou senha incorretos"
+          },
+          "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/auth/perfil",
+      "acesso": "logado",
+      "descricao": "Dados do usuário logado.",
+      "exemplos": [
+        {
+          "descricao": "Logado",
+          "resposta": {
+            "id": 1,
+            "nome": "Loja Exemplo",
+            "email": "admin@estoque.com"
+          },
+          "status": 200
+        },
+        {
+          "descricao": "Sem token",
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ],
+  "caminhos_da_ficha": {
+    "_nota": "Caminhos como estão na ficha (a API implementa estes). Diferem dos do contrato.json em alguns pontos.",
+    "GET /produtos": "logado",
+    "POST /auth/produtos": "logado",
+    "GET /auth/produtos/baixo-estoque": "logado",
+    "GET /auth/produtos/:id": "dono",
+    "PUT /auth/produtos/:id": "dono",
+    "DELETE /auth/produtos/:id": "dono",
+    "POST /produto/:id/movimentacao": "dono",
+    "GET /produto/:id/movimentacao": "dono",
+    "GET /movimentacao/:id": "dono",
+    "DELETE /movimentacao/:id": "dono",
+    "GET /status": "aberto"
+  }
+}
